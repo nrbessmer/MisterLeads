@@ -52,7 +52,7 @@ void MisterLeadsEditor::timerCallback()
 void MisterLeadsEditor::paint (juce::Graphics& g)
 {
     neon::paintBackdrop (g, getLocalBounds(), tui::Col::pink, backdrop);
-    tui::paintHeader (g, logo, "MISTER LEADS", "supersaw, psy, acid, FM, pluck + vintage mono", tui::Col::pink);
+    tui::paintHeader (g, logo, "MISTER LEADS", "supersaw, warm, psy, acid, FM, pluck + vintage mono", tui::Col::pink, getWidth(), presetBar.getX() - 10);
     tui::paintFooter (g, getLocalBounds().removeFromBottom (18).reduced (12, 0));
 }
 
