@@ -23,6 +23,7 @@ juce_add_plugin(MisterLeads
     PLUGIN_CODE              Mlds
     FORMATS                  AU VST3 Standalone
     PRODUCT_NAME             "Mister Leads"
+    ICON_BIG                 "${CMAKE_CURRENT_SOURCE_DIR}/Resources/TullyIcon.png"
     IS_SYNTH                 TRUE
     NEEDS_MIDI_INPUT         TRUE
     NEEDS_MIDI_OUTPUT        FALSE
