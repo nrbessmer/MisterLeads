@@ -98,6 +98,34 @@ int main (int argc, char** argv)
     printf ("%s", table.toRawUTF8());
     check (bad == 0, "every preset renders clean (no NaN, no clipping, sane level)", juce::String (bad) + " bad");
     check (mld::presets().size() >= 55, "preset count", juce::String ((int) mld::presets().size()));
+
+    // ---- GOLDEN RATIO: every preset stays clean, at about the same level, and the switch changes the sound
+    {
+        juce::String gt; int gbad = 0, changed = 0; float worst = 0.0f; juce::String worstN;
+        for (int i = 0; i < (int) mld::presets().size(); ++i)
+        {
+            // a fresh plug-in for each render: the unison and FM start phases come from a seeded generator, so both renders
+            // start alike and the difference is GOLDEN alone
+            auto render = [&] (bool golden)
+            {
+                MisterLeadsProcessor q; q.setPlayConfigDetails (0, 2, sr, 512); q.prepareToPlay (sr, 512);
+                q.loadPreset (i); if (golden) q.apvts.getParameter ("golden")->setValueNotifyingHost (1.0f);
+                q.prepareToPlay (sr, 512);
+                return run (q, phrase(), 4.6, sr);
+            };
+            const auto off = render (false), on = render (true);
+            float pk0, r0, pk1, r1; int n0, n1; stats (off, pk0, r0, n0); stats (on, pk1, r1, n1);
+            double d2 = 0; for (int c = 0; c < 2; ++c) for (int k = 0; k < on.getNumSamples(); ++k) { const double d = on.getSample (c, k) - off.getSample (c, k); d2 += d * d; }
+            if (d2 > 1.0e-3) ++changed;
+            const float dl = r1 - r0;
+            if (std::abs (dl) > std::abs (worst)) { worst = dl; worstN = mld::presets()[(size_t) i].name; }
+            if (n1 != 0 || pk1 > 1.0f || std::abs (dl) > 1.5f) ++gbad;
+            gt << juce::String (mld::presets()[(size_t) i].name).paddedRight (' ', 24) << " peak " << juce::String (pk1, 3) << " level " << juce::String (dl, 2) << " dB\n";
+        }
+        outDir.getChildFile ("golden_levels.txt").replaceWithText (gt);
+        check (gbad == 0, "GOLDEN on: every preset clean (no NaN, nothing over the limiter's 1.0 ceiling), level within 1.5 dB", juce::String (gbad) + " bad, largest change " + juce::String (worst, 2) + " dB (" + worstN + ")");
+        check (changed > (int) mld::presets().size() / 2, "GOLDEN changes the sound", juce::String (changed) + " presets differ");
+    }
     juce::String cats; for (auto& kv : perCat) cats << kv.first << " " << kv.second << ", ";
     printf ("  categories: %s\n", cats.toRawUTF8());
 
