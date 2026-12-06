@@ -10,7 +10,7 @@
 
 MisterLeadsEditor::MisterLeadsEditor (MisterLeadsProcessor& p)
     : AudioProcessorEditor (&p), proc (p),
-      presetBar (mld::presets()), scope (p.scope, tui::Col::pink), panel (p.apvts),
+      presetBar (mld::presets()), scope (p.scope, tui::Col::pink), panel (p.apvts, true, true, tui::Col::pink),
       keyboard (p.keyboardState, juce::MidiKeyboardComponent::horizontalKeyboard)
 {
     lnf.setAccent (tui::Col::pink);
@@ -35,7 +35,7 @@ MisterLeadsEditor::MisterLeadsEditor (MisterLeadsProcessor& p)
     for (juce::Component* c : std::initializer_list<juce::Component*> { &presetBar, &scope, &panel, &keyboard })
         addAndMakeVisible (c);
 
-    setSize (1100, 830);
+    setSize (1100, 590);   // tabbed pages: two rows of big dials at a time
     startTimerHz (30);
 
     tully::addActivation (*this);   // activation screen until this Mac is licensed

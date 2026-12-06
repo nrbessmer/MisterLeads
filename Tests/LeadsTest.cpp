@@ -171,6 +171,16 @@ int main (int argc, char** argv)
         juce::File f = outDir.getChildFile ("ui.png"); f.deleteFile();
         juce::FileOutputStream os (f); juce::PNGImageFormat().writeImageToStream (img, os);
         check (img.isValid() && ed->getWidth() == 1100, "editor opens and draws", f.getFullPathName());
+        auto& panel = static_cast<MisterLeadsEditor*> (ed.get())->panel;
+        for (int pg = 0; pg < panel.numPages(); ++pg)
+        {
+            panel.setPage (pg);
+            auto im = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+            juce::File pf = outDir.getChildFile ("ui_page" + juce::String (pg) + ".png"); pf.deleteFile();
+            juce::FileOutputStream pos (pf); juce::PNGImageFormat().writeImageToStream (im, pos);
+            check (im.isValid() && panel.getPage() == pg, "tab " + panel.pageName (pg) + " draws", pf.getFileName());
+        }
+        panel.setPage (0);
     }
 
     printf ("\n%s  (%d failures)\n", failures == 0 ? "ALL TESTS PASSED" : "TESTS FAILED", failures);
