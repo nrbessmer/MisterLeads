@@ -226,6 +226,32 @@ namespace mld
           "voice_mode=Legato glide=0.04 osc1_wave=Saw osc2_wave=Saw osc2_oct=-1 osc2_level=0.5 cutoff=1000 flt_env=0.3 flt_a=0.3 flt_d=0.8 flt_s=0.5 amp_a=0.12 amp_r=0.9 lfo_rate=5 lfo_pitch=0.04 lfo_delay=0.6 reverb=0.5 reverb_size=0.85 volume=-3.5" },
         { "Afro Wood Pluck Lead", "Warm & Low", "Woody triangle pluck with a sine body: afro house and organic house riffs.",
           "osc1_wave=Triangle osc2_wave=Sine osc2_oct=-1 osc2_level=0.3 cutoff=1800 flt_env=0.4 flt_d=0.15 flt_s=0.1 amp_d=0.4 amp_s=0.15 amp_r=0.3 delay=0.25 delay_time=1/8D reverb=0.2 volume=-4.5" },
+
+        // ------------------------------------------------------------------ GRITTY & DRIVING (1.6)
+        { "Overdriven Mono Saw", "Gritty & Driving", "One fat saw pushed hard into the filter: raw, mid-heavy and in your face.",
+          "voice_mode=Mono glide=0.02 osc1_wave=Saw osc1_unison=2 osc1_detune=0.12 sub_level=0.3 cutoff=2600 reso=0.3 flt_env=0.35 flt_d=0.3 flt_s=0.5 flt_drive=0.7 drive_type=Hard drive=0.55 delay=0.15 delay_time=1/8D volume=-2.6" },
+        { "Industrial Screech", "Gritty & Driving", "Resonant band-pass saw through a folder - a metallic scream for dark techno.",
+          "voice_mode=Legato glide=0.05 osc1_wave=Saw osc2_wave=Square osc2_semi=7 osc2_level=0.35 osc1_unison=2 osc1_detune=0.1 flt_type=Band cutoff=2400 reso=0.55 flt_env=0.4 flt_d=0.25 flt_s=0.5 flt_drive=0.5 drive_type=Fold drive=0.6 lfo_shape=S&H lfo_sync=1/16 lfo_cutoff=0.15 delay=0.2 delay_time=1/16D delay_fb=0.4 volume=6.0" },
+        { "Crushed Square Lead", "Gritty & Driving", "Square wave through the bit crusher: a dirty, digital lead for breaks and bass music.",
+          "voice_mode=Mono glide=0.015 osc1_wave=Square osc2_wave=Square osc2_oct=-1 osc2_level=0.4 cutoff=3500 reso=0.25 flt_env=0.3 flt_d=0.25 drive_type=Crush drive=0.5 delay=0.15 delay_time=1/8 volume=-1.8" },
+        { "Fold Growl Lead", "Gritty & Driving", "Wavefolded saw with a filter that snarls on every note.",
+          "voice_mode=Legato glide=0.04 osc1_wave=Fold osc1_shape=0.55 osc2_wave=Saw osc2_oct=-1 osc2_level=0.4 cutoff=900 reso=0.45 flt_env=0.6 flt_d=0.3 flt_s=0.3 drive_type=Hard drive=0.4 lfo_shape=Triangle lfo_sync=1/8 lfo_shapemod=0.35 volume=-2.3" },
+        { "Hard Techno Lead", "Gritty & Driving", "Distorted supersaw cut short: a hard, pumping lead for 150 BPM techno.",
+          "osc1_wave=SuperSaw osc1_shape=0.7 osc1_detune=0.35 cutoff=4000 reso=0.25 flt_env=0.4 flt_d=0.2 flt_s=0.4 amp_d=0.3 amp_s=0.6 amp_r=0.12 drive_type=Hard drive=0.5 lfo_shape=Saw lfo_sync=1/4 lfo_amp=0.35 reverb=0.15 delay=0.12 delay_time=1/16D volume=-6.9" },
+        { "Rave Hoover Lead", "Gritty & Driving", "Pitch-bending detuned stack with a growling octave: 90s rave energy.",
+          "voice_mode=Legato glide=0.12 osc1_wave=Pulse osc1_shape=0.3 osc1_unison=5 osc1_detune=0.5 osc2_wave=Saw osc2_oct=-1 osc2_level=0.5 osc2_unison=3 osc2_detune=0.35 cutoff=3000 reso=0.2 flt_env=0.2 lfo_shapemod=0.3 lfo_rate=0.8 drive_type=Soft drive=0.5 chorus=0.3 reverb=0.25 width=1.3 volume=-6.7" },
+        { "Gritty Acid Drive", "Gritty & Driving", "The acid line pushed over the edge: hard clip on a screaming resonance.",
+          "voice_mode=Legato glide=0.06 osc1_wave=Saw cutoff=500 reso=0.82 flt_env=0.75 flt_d=0.18 flt_s=0 flt_key=0.3 flt_drive=0.6 drive_type=Hard drive=0.6 delay=0.18 delay_time=1/16D delay_fb=0.4 volume=-0.8" },
+        { "Fuzz Pulse Lead", "Gritty & Driving", "Narrow pulse into fuzz: a buzzing, guitar-like lead that cuts through any mix.",
+          "voice_mode=Mono glide=0.02 osc1_wave=Pulse osc1_shape=0.15 osc2_wave=Pulse osc2_shape=0.3 osc2_fine=8 osc2_level=0.6 cutoff=3200 reso=0.15 flt_env=0.2 drive_type=Hard drive=0.75 lfo_rate=5.5 lfo_pitch=0.03 lfo_delay=0.4 reverb=0.2 volume=-8.0" },
+        { "Driving Unison Lead", "Gritty & Driving", "Seven driven saws with a 16th filter pump: keeps the drop moving.",
+          "osc1_wave=Saw osc1_unison=7 osc1_detune=0.3 osc2_wave=Square osc2_oct=-1 osc2_level=0.3 cutoff=2500 reso=0.3 flt_env=0.3 drive_type=Soft drive=0.6 lfo_shape=Saw lfo_sync=1/16 lfo_cutoff=0.3 spread=0.9 reverb=0.2 width=1.2 volume=-7.4" },
+        { "Grime Square Lead", "Gritty & Driving", "Hollow square with a sine sub and short decay - dark, bouncy grime and UK bass riffs.",
+          "voice_mode=Mono osc1_wave=Square sub_level=0.6 cutoff=1500 reso=0.35 flt_env=0.5 flt_d=0.2 flt_s=0.2 amp_d=0.4 amp_s=0.5 drive_type=Fold drive=0.3 delay=0.12 delay_time=1/8 volume=-1.4" },
+        { "Bitcrushed Chip Lead", "Gritty & Driving", "Chiptune pulse through a crusher with fast vibrato - lo-fi game sounds with teeth.",
+          "voice_mode=Mono glide=0.01 osc1_wave=Pulse osc1_shape=0.25 cutoff=6000 flt_env=0 drive_type=Crush drive=0.65 lfo_rate=6 lfo_pitch=0.05 lfo_delay=0.25 delay=0.2 delay_time=1/8D volume=2.0" },
+        { "Noise Saw Ripper", "Gritty & Driving", "Saws with a layer of noise, ripped open by the filter envelope on every hit.",
+          "voice_mode=Legato glide=0.03 osc1_wave=Saw osc1_unison=3 osc1_detune=0.2 osc2_wave=Saw osc2_semi=12 osc2_level=0.3 noise=0.25 cutoff=700 reso=0.5 flt_env=0.8 flt_d=0.15 flt_s=0.25 drive_type=Hard drive=0.45 delay=0.2 delay_time=1/16D volume=-1.3" },
         };
         return p;
     }
