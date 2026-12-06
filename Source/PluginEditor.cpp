@@ -35,7 +35,7 @@ MisterLeadsEditor::MisterLeadsEditor (MisterLeadsProcessor& p)
     for (juce::Component* c : std::initializer_list<juce::Component*> { &presetBar, &scope, &panel, &keyboard })
         addAndMakeVisible (c);
 
-    setSize (1100, 680);
+    setSize (1100, 830);
     startTimerHz (30);
 
     tully::addActivation (*this);   // activation screen until this Mac is licensed
