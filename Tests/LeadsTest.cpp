@@ -155,6 +155,47 @@ int main (int argc, char** argv)
         check (p.engine.monoNote() == 60, "legato: releasing the top note falls back to the held one", "note " + juce::String (p.engine.monoNote()));
     }
 
+    // ---- OCTAVE and PITCH: the master dials must move the sound (measured pitch, not just the parameter)
+    printf ("\nOctave\n");
+    {
+        // level of one frequency in the mono mix between 0.25 s and 0.65 s of the held note (Goertzel)
+        auto magAt = [sr] (const juce::AudioBuffer<float>& b, double hz) -> double
+        {
+            const int s0 = (int) (0.25 * sr), len = (int) (0.4 * sr);
+            const double w = 2.0 * juce::MathConstants<double>::pi * hz / sr, cw = 2.0 * std::cos (w);
+            double s1 = 0, s2 = 0;
+            for (int i = 0; i < len; ++i)
+            {
+                const double win = 0.5 - 0.5 * std::cos (2.0 * juce::MathConstants<double>::pi * i / (len - 1));
+                const double x = (b.getSample (0, s0 + i) + b.getSample (1, s0 + i)) * win;
+                const double s = x + cw * s1 - s2; s2 = s1; s1 = s;
+            }
+            return std::sqrt (juce::jmax (0.0, s1 * s1 + s2 * s2 - cw * s1 * s2));
+        };
+        auto setInt = [&p] (const char* id, float v) { auto* q = p.apvts.getParameter (id); q->setValueNotifyingHost (q->convertTo0to1 (v)); };
+        const std::vector<Ev> note { { 0.01, 57, true, 0.8f }, { 0.9, 57, false, 0 } };
+        int bad = 0; juce::String worst;
+        for (int i = 0; i < p.getNumPrograms(); i += 7)
+        {
+            p.loadPreset (i); setInt ("voice_mode", tsyn::Poly);
+            // a clean single saw so the pitch can be measured exactly; everything else stays as the preset has it
+            setInt ("osc1_wave", (float) tsyn::Saw); setInt ("osc1_unison", 1); setInt ("osc1_level", 0.8f);
+            for (auto* id : { "osc2_level", "sub_level", "noise", "drive", "chorus", "delay", "reverb", "pitch_env", "drift", "lfo_pitch" }) setInt (id, 0.0f);
+            int okCount = 0; juce::String why;
+            for (int k = -1; k <= 1; ++k)
+            {
+                setInt ("master_oct", (float) k);   // turned the way a user turns the dial: no prepareToPlay
+                auto buf = run (p, note, 1.0, sr);
+                const double f = 220.0 * std::pow (2.0, k), at = magAt (buf, f), half = magAt (buf, f * 0.5);
+                // the fundamental must sit at A3 x 2^k: strong there, nothing an octave below it
+                if (at > 4.0 * half && at > 1e-3) ++okCount; else why << "oct " << k << ": " << juce::String (at, 3) << " vs " << juce::String (half, 3) << " below; ";
+            }
+            setInt ("master_oct", 0.0f);
+            if (okCount != 3) { ++bad; if (worst.isEmpty()) worst = p.getProgramName (i) + ": " + why; }
+        }
+        check (bad == 0, "OCTAVE -1/0/+1 halves and doubles the pitch", bad == 0 ? juce::String ("every 7th preset") : juce::String (bad) + " bad, e.g. " + worst);
+    }
+
     // ---- sample rates + block sizes
     printf ("\nRobustness\n");
     for (double rate : { 44100.0, 48000.0, 96000.0 })
@@ -208,6 +249,42 @@ int main (int argc, char** argv)
             juce::FileOutputStream pos (pf); juce::PNGImageFormat().writeImageToStream (im, pos);
             check (im.isValid() && panel.getPage() == pg, "tab " + panel.pageName (pg) + " draws", pf.getFileName());
         }
+        panel.setPage (0);
+
+        // OCTAVE dials: drag them with the mouse the way a user does, on the page that shows them, and check the setting moves
+        auto findSlider = [] (juce::Component& root, const juce::String& tipStart) -> juce::Slider*
+        {
+            std::function<juce::Slider* (juce::Component&)> walk = [&] (juce::Component& c) -> juce::Slider*
+            {
+                if (auto* sl = dynamic_cast<juce::Slider*> (&c)) if (sl->isShowing() && sl->getTooltip().startsWith (tipStart)) return sl;
+                for (auto* ch : c.getChildren()) if (auto* r = walk (*ch)) return r;
+                return nullptr;
+            };
+            return walk (root);
+        };
+        auto drag = [] (juce::Slider& sl, float dy)
+        {
+            auto src = juce::Desktop::getInstance().getMainMouseSource();
+            const auto c = sl.getLocalBounds().getCentre().toFloat(); const auto t0 = juce::Time::getCurrentTime();
+            auto ev = [&] (juce::Point<float> at, bool dragged) { return juce::MouseEvent (src, at, juce::ModifierKeys (juce::ModifierKeys::leftButtonModifier), 1.0f, 0, 0, 0, 0, &sl, &sl, t0, c, t0, 1, dragged); };
+            sl.mouseDown (ev (c, false));
+            for (int i = 1; i <= 10; ++i) sl.mouseDrag (ev ({ c.x, c.y + dy * (float) i / 10.0f }, true));
+            sl.mouseUp (ev ({ c.x, c.y + dy }, true));
+        };
+        ed->setVisible (true); ed->addToDesktop (0); 
+        for (auto [id, tip] : { std::pair<const char*, const char*> { "master_oct", "Moves the whole synth up or down in octaves" }, { "osc1_oct", "Octave up/down." } })
+        {
+            juce::Slider* sl = nullptr;
+            for (int pg = 0; pg < panel.numPages() && sl == nullptr; ++pg) { panel.setPage (pg); sl = findSlider (*ed, tip); }
+            auto* raw = p.apvts.getRawParameterValue (id);
+            auto* prm = p.apvts.getParameter (id); prm->setValueNotifyingHost (prm->convertTo0to1 (0.0f));
+            if (sl == nullptr) { check (false, juce::String (id) + " dial found on a page"); continue; }
+            drag (*sl, -60.0f); const float up = raw->load();
+            drag (*sl, 120.0f); const float down = raw->load();
+            prm->setValueNotifyingHost (prm->convertTo0to1 (0.0f));
+            check (up >= 1.0f && down <= -1.0f, juce::String (id) + " dial: mouse drag up / down moves it", "up " + juce::String (up, 0) + ", down " + juce::String (down, 0));
+        }
+        ed->removeFromDesktop();
         panel.setPage (0);
     }
 
